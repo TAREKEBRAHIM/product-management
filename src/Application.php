@@ -60,6 +60,7 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
         return $middlewareQueue;
     }
 
+
     public function getAuthenticationService(
         ServerRequestInterface $request
     ): AuthenticationServiceInterface {
@@ -69,28 +70,22 @@ class Application extends BaseApplication implements AuthenticationServiceProvid
             'queryParam' => 'redirect',
         ]);
 
-        // Identify users using username and password
-        $service->loadIdentifier('Authentication.Password', [
-            'fields' => [
-                'username' => 'username',
-                'password' => 'password',
-            ],
-        ]);
-
-        // Load session authenticator
         $service->loadAuthenticator('Authentication.Session');
 
-        // Load form authenticator
         $service->loadAuthenticator('Authentication.Form', [
-            'fields' => [
-                'username' => 'username',
-                'password' => 'password',
+            'identifier' => [
+                'className' => 'Authentication.Password',
+                'fields' => [
+                    'username' => 'username',
+                    'password' => 'password',
+                ],
             ],
             'loginUrl' => Router::url('/users/login'),
         ]);
 
         return $service;
     }
+
 
     public function services(ContainerInterface $container): void
     {
